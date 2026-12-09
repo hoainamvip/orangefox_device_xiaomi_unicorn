@@ -1,0 +1,17 @@
+# Normalize line endings to LF in the repository (AOSP/Git convention)
+* text=auto eol=lf
+
+# Binary assets must never be converted
+*.png binary
+*.jpg binary
+*.webp binary
+*.ftb binary
+*.pem binary
+recovery/root/system/bin/busybox binary
+recovery/root/vendor/bin/qseecomd binary
+recovery/root/vendor/bin/hw/* binary
+recovery/root/vendor/lib64/* binary
+recovery/root/system/lib64/* binary
+*.so binary
+*.ko binary
+*.patch text eol=lf
