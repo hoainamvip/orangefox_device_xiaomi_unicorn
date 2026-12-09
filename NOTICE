@@ -1,23 +1,9 @@
 OrangeFox Recovery device tree - Xiaomi 12S Pro (unicorn / SM8475)
-
 Copyright (c) 2026 hoainamvip
-Copyright (c) 2026 fotlim and contributors
 
-Upstream attributions and licenses:
-
-1. Team Win Recovery Project (TWRP) - Dees_Troy, bigbiff & contributors
-Copyright (C) 2007-2026 Team Win LLC and contributors (Apache-2.0)
-
-2. OrangeFox Recovery Project
-Copyright (C) OrangeFox Recovery Project and contributors
-
-3. Android Open Source Project (AOSP)
-Copyright (C) The Android Open Source Project (Apache-2.0)
-
-4. The Linux Foundation / Qualcomm (gpt-utils, UFS BSG, init.recovery.usb.rc)
-Copyright (c) 2013, The Linux Foundation (BSD-3-Clause)
-
-5. LineageOS & Base SM8475 Tree (dopaemon)
-Copyright (C) 2022-2026 The LineageOS Project and contributors (Apache-2.0)
-
-Proprietary vendor blobs (kernel, .ko modules, firmware) are not distributed in this repository.
+Upstream projects and attributions:
+- Team Win Recovery Project (TWRP) - Copyright (C) 2007-2026 Team Win LLC (Apache-2.0)
+- OrangeFox Recovery Project - Copyright (C) OrangeFox Recovery Project
+- Android Open Source Project (AOSP) - Copyright (C) The Android Open Source Project (Apache-2.0)
+- The Linux Foundation / Qualcomm (gpt-utils, UFS BSG) - Copyright (c) 2013 The Linux Foundation (BSD-3-Clause)
+- LineageOS & SM8475 Base Tree (dopaemon) - Copyright (C) 2022-2026 The LineageOS Project (Apache-2.0)
