@@ -58,9 +58,16 @@ jobs:
           export ALLOW_MISSING_DEPENDENCIES=true
           export FOX_BUILD_DEVICE=unicorn
           export LC_ALL="C"
+          set +e
           source build/envsetup.sh
-          source device/xiaomi/unicorn/vendorsetup.sh
           lunch twrp_unicorn-eng
+          LUNCH_RC=$?
+          set -e
+          if [ "$LUNCH_RC" -ne 0 ]; then
+            echo "lunch failed with code $LUNCH_RC"
+            exit "$LUNCH_RC"
+          fi
+          env | grep -E "^(FOX|OF)_" | sort || true
           mka recoveryimage -j$(nproc)
 
       - name: Publish build to GitHub Releases
