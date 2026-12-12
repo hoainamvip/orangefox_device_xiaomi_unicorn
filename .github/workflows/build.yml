@@ -1,0 +1,81 @@
+name: Build OrangeFox (unicorn)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          docker image prune -af || true
+          df -h
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git aria2 cpio flex bison bc build-essential zip \
+            curl zlib1g-dev libc6-dev-i386 libncurses5 x11proto-core-dev libx11-dev \
+            lib32z1-dev libgl1-mesa-dev libxml2-utils xsltproc unzip fontconfig \
+            python3 python-is-python3 ccache rsync lzip
+          sudo curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo -o /usr/local/bin/repo
+          sudo chmod +x /usr/local/bin/repo
+          git config --global user.name "hoainamvip"
+          git config --global user.email "hoainamvip@users.noreply.github.com"
+          git config --global color.ui false
+
+      - name: Checkout device tree
+        uses: actions/checkout@v4
+        with:
+          path: device_tree
+
+      - name: Sync OrangeFox fox_12.1
+        run: |
+          git clone https://gitlab.com/OrangeFox/sync.git "$HOME/fox_sync"
+          cd "$HOME/fox_sync"
+          ./orangefox_sync.sh --branch 12.1 --path "$HOME/fox_12.1"
+
+      - name: Setup device tree and prebuilt
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p "$HOME/fox_12.1/device/xiaomi/unicorn/prebuilt"
+          cp -a device_tree/. "$HOME/fox_12.1/device/xiaomi/unicorn/"
+          gh release download prebuilt -R "${{ github.repository }}" \
+            -p "unicorn_prebuilt.tar.gz" -D /tmp
+          tar -xzf /tmp/unicorn_prebuilt.tar.gz -C "$HOME/fox_12.1/device/xiaomi/unicorn/prebuilt"
+          ls -lh "$HOME/fox_12.1/device/xiaomi/unicorn/prebuilt/unicorn/kernel"
+
+      - name: Build recoveryimage
+        run: |
+          cd "$HOME/fox_12.1"
+          export ALLOW_MISSING_DEPENDENCIES=true
+          export FOX_BUILD_DEVICE=unicorn
+          export LC_ALL="C"
+          source build/envsetup.sh
+          source device/xiaomi/unicorn/vendorsetup.sh
+          lunch twrp_unicorn-eng
+          mka recoveryimage -j$(nproc)
+
+      - name: Publish build to GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd "$HOME/fox_12.1"
+          shopt -s nullglob
+          FILES=(
+            out/target/product/unicorn/OrangeFox-*.img
+            out/target/product/unicorn/OrangeFox-*.zip
+            out/target/product/unicorn/recovery.img
+          )
+          ls -lh "${FILES[@]}"
+          gh release create "build-${{ github.run_number }}" "${FILES[@]}" \
+            -R "${{ github.repository }}" \
+            --title "OrangeFox R12.1 Unicorn (Build #${{ github.run_number }})" \
+            --notes "Test build from commit ${{ github.sha }}"
