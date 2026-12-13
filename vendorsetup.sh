@@ -73,7 +73,7 @@ export OF_USE_LZMA_COMPRESSION=1
 export FOX_USE_NANO_EDITOR=1
 export OF_DONT_KEEP_LOG_HISTORY=1
 export OF_NO_SPLASH_CHANGE=1
-export FOX_INSTALLER_DISABLE_AUTOREBOOT=1
+export FOX_INSTALLER_DISABLE_AUTOREBOOT=0
 
 # Build maintainer info (shown in Settings -> About)
 export OF_BUILD_MAINTAINER_URL="https://github.com/hoainamvip"
