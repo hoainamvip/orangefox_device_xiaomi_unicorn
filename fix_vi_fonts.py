@@ -1,0 +1,60 @@
+import glob, os, re, struct
+
+base = os.path.expanduser("~/fox_12.1")
+roots = [os.path.join(base, d) for d in ("bootable/recovery", "vendor") if os.path.isdir(os.path.join(base, d))]
+ttfs = {os.path.basename(fp): fp for r in roots for fp in glob.glob(os.path.join(r, "**/*.ttf"), recursive=True)}
+print("Fonts:", sorted(ttfs))
+
+def has_vi(p):
+    need = [ord(c) for c in "ựờọạữăươđỰỜỌẠỮĂƯƠĐ"]
+    b = open(p, "rb").read()
+    if len(b) < 12 or b[:4] not in (b"\x00\x01\x00\x00", b"OTTO", b"true"):
+        return False
+    nt = struct.unpack_from(">H", b, 4)[0]
+    co = next((struct.unpack_from(">I", b, 20 + i*16)[0] for i in range(nt) if b[12+i*16:16+i*16] == b"cmap"), None)
+    if co is None:
+        return False
+    got = set()
+    for i in range(struct.unpack_from(">H", b, co + 2)[0]):
+        so = co + struct.unpack_from(">I", b, co + 8 + i*8)[0]
+        fmt = struct.unpack_from(">H", b, so)[0]
+        if fmt == 4:
+            sx2 = struct.unpack_from(">H", b, so + 6)[0]
+            for j in range(sx2 // 2):
+                ec = struct.unpack_from(">H", b, so + 14 + j*2)[0]
+                sc = struct.unpack_from(">H", b, so + 16 + sx2 + j*2)[0]
+                if ec != 0xFFFF:
+                    got.update(c for c in need if sc <= c <= ec)
+        elif fmt == 12:
+            for g in range(struct.unpack_from(">I", b, so + 12)[0]):
+                sc, ec, _ = struct.unpack_from(">III", b, so + 16 + g*12)
+                got.update(c for c in need if sc <= c <= ec)
+    return len(got) == len(need)
+
+def pick(cands):
+    for n in cands + sorted(ttfs):
+        if n in ttfs and has_vi(ttfs[n]):
+            print("Picked:", n, "<-", ttfs[n])
+            return n
+    raise RuntimeError("No Vietnamese font found")
+
+med = pick(["InterDisplay-Medium.ttf", "Roboto-Medium.ttf", "FiraCode-Medium.ttf"])
+reg = pick(["InterDisplay-Regular.ttf", "Roboto-Regular.ttf", "FiraCode-Regular.ttf"])
+fmap = {k: med for k in ("status","bigfont","body2","title","button","menu","input_fail","splash","font_l","font_m","font_s","font_b","keylabel-bold","Secondary","Secondary-title","caption","info","orangefont")}
+fmap.update({k: reg for k in ("body1","subhead","mainbutton","keylabel","keylabel-num","keylabel-small","keylabel-longpress","clock")})
+for r in roots:
+    for fp in glob.glob(os.path.join(r, "**/*.xml"), recursive=True):
+        txt = open(fp, encoding="utf-8", errors="ignore").read()
+        for t in re.findall(r"<resource\s+[^>]+>", txt):
+            a = dict(re.findall(r'(\w+)="([^"]*)"', t))
+            if a.get("type") == "font" and "name" in a and a["name"] not in fmap:
+                fmap[a["name"]] = med if any(x in a.get("filename","") for x in ("Medium","Bold","Slab")) else reg
+
+ov = "\t<resources>\n" + "\n".join(f'\t\t<resource name="{k}" type="fontoverride" filename="{v}" scale="100"/>' for k, v in sorted(fmap.items())) + "\n\t</resources>"
+vis = sorted({fp for r in roots for pat in ("**/languages/vi.xml","**/languages/vi-*.xml","**/languages/vi_*.xml") for fp in glob.glob(os.path.join(r, pat), recursive=True)})
+assert vis, "No vi.xml found"
+for vp in vis:
+    s = open(vp, encoding="utf-8").read()
+    s = re.sub(r"<resources>.*?</resources>", lambda _: ov, s, flags=re.S) if "<resources>" in s else (s.replace("</display>", "</display>\n"+ov, 1) if "</display>" in s else s.replace("<strings>", ov+"\n\t<strings>", 1))
+    open(vp, "w", encoding="utf-8").write(s)
+    print("Updated:", vp, len(fmap))

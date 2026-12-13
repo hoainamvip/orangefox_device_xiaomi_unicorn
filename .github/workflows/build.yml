@@ -53,55 +53,7 @@ jobs:
           ls -lh "$HOME/fox_12.1/device/xiaomi/unicorn/prebuilt/unicorn/kernel"
 
       - name: Fix Vietnamese fonts (InterDisplay)
-        run: |
-          python3 - << 'PY'
-          import glob, os, re
-
-          theme_root = os.path.expanduser("~/fox_12.1/bootable/recovery/gui/theme")
-          fonts_dir = os.path.join(theme_root, "portrait_hdpi/fonts")
-          med = "InterDisplay-Medium.ttf"
-          reg = "InterDisplay-Regular.ttf"
-          assert os.path.exists(os.path.join(fonts_dir, med)), f"Missing {med}"
-          assert os.path.exists(os.path.join(fonts_dir, reg)), f"Missing {reg}"
-
-          # Lay danh sach tat ca resource font tu theme portrait_hdpi
-          font_map = {}
-          for fp in glob.glob(os.path.join(theme_root, "portrait_hdpi/**/*.xml"), recursive=True):
-              txt = open(fp, encoding="utf-8", errors="ignore").read()
-              for m in re.finditer(r'<resource\s+[^>]*name="([^"]+)"[^>]*type="font"[^>]*filename="([^"]+)"', txt):
-                  name, fn = m.group(1), m.group(2)
-                  font_map[name] = med if ("Medium" in fn or "Bold" in fn) else reg
-
-          # Bo sung danh sach chuan phong truong hop khac thu tu attribute
-          defaults = {
-              "status": med, "bigfont": med, "body1": reg, "body2": med,
-              "subhead": reg, "title": med, "mainbutton": reg, "button": med,
-              "menu": med, "input_fail": med, "splash": med,
-              "font_l": med, "font_m": med, "font_s": med, "font_b": med,
-              "keylabel": reg, "keylabel-bold": med, "keylabel-num": reg,
-              "keylabel-small": reg, "keylabel-longpress": reg,
-              "Secondary": med, "Secondary-title": med, "caption": med,
-              "clock": reg, "info": med, "orangefont": med,
-          }
-          defaults.update(font_map)
-
-          ov_lines = ["\t<resources>"] + [
-              f'\t\t<resource name="{k}" type="fontoverride" filename="{v}" scale="100"/>'
-              for k, v in sorted(defaults.items())
-          ] + ["\t</resources>"]
-          ov_block = "\n".join(ov_lines)
-
-          vi_files = glob.glob(os.path.join(theme_root, "**/vi.xml"), recursive=True)
-          assert vi_files, "Khong tim thay vi.xml"
-          for vp in vi_files:
-              s = open(vp, encoding="utf-8").read()
-              if "<resources>" in s and "</resources>" in s:
-                  s = re.sub(r"<resources>.*?</resources>", ov_block, s, flags=re.S)
-              else:
-                  s = s.replace("</display>", "</display>\n" + ov_block, 1)
-              open(vp, "w", encoding="utf-8").write(s)
-              print(f"Updated {vp} with {len(defaults)} fontoverride entries")
-          PY
+        run: python3 device_tree/fix_vi_fonts.py
 
       - name: Build recoveryimage
         run: |
