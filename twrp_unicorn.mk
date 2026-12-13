@@ -36,7 +36,7 @@ TARGET_OTA_ASSERT_DEVICE := $(PRODUCT_RELEASE_NAME)
 TW_LOAD_VENDOR_MODULES := "adsp_loader_dlkm.ko fts_touch_spi.ko aw8697-haptic.ko"
 
 # Haptic
-TW_SUPPORT_INPUT_AIDL_HAPTICS := true
+# TW_SUPPORT_INPUT_AIDL_HAPTICS := true
 
 # Theme
 TW_STATUS_ICONS_ALIGN := center

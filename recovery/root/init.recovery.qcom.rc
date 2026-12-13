@@ -86,7 +86,6 @@ on property:twrp.modules.loaded=true
     wait /sys/class/power_supply/battery
     start vendor.qseecomd
     start health-hal-2-1
-    start vendor.qti.vibrator
     umount /firmware
 
 on property:vendor.sys.listeners.registered=true
@@ -122,5 +121,5 @@ service fix_touch /vendor/bin/fix_touch.sh
 
 on property:twrp.modules.loaded=true
     chmod 0666 /sys/bus/i2c/drivers/aw8697_haptic/6-005a/custom_wave
-    write /sys/class/leds/vibrator/trigger "transient"
-    restart vendor.qti.vibrator
+    chmod 0666 /sys/bus/i2c/drivers/aw8697_haptic/6-005a/duration
+    chmod 0666 /sys/bus/i2c/drivers/aw8697_haptic/6-005a/activate

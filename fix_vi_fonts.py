@@ -79,3 +79,31 @@ for fp in glob.glob(os.path.join(base, "bootable/recovery/**/*.cpp"), recursive=
         if txt2 != txt:
             open(fp, "w", encoding="utf-8").write(txt2)
             print("Patched C++ hw_mode:", fp)
+
+patched_vib = False
+for fp in glob.glob(os.path.join(base, "bootable/recovery/**/*.cpp"), recursive=True):
+    txt = open(fp, encoding="utf-8", errors="ignore").read()
+    m = re.search(r'void\s+DataManager::Vibrate\s*\([^)]*?(\w+)\s*\)\s*\{', txt)
+    if not m: continue
+    i, d = m.end() - 1, 0
+    while i < len(txt):
+        d += (txt[i] == "{") - (txt[i] == "}")
+        i += 1
+        if d == 0: break
+    v = m.group(1)
+    body = (
+        '{\n\tint ms = 0; GetValue(' + v + ', ms);\n'
+        '\tif (ms > 0) {\n'
+        '\t\tFILE *f = fopen("/sys/bus/i2c/drivers/aw8697_haptic/6-005a/duration", "w");\n'
+        '\t\tif (f) { fprintf(f, "%d\\n", ms); fclose(f); }\n'
+        '\t\tf = fopen("/sys/bus/i2c/drivers/aw8697_haptic/6-005a/activate", "w");\n'
+        '\t\tif (f) { fputs("1\\n", f); fclose(f); }\n'
+        '\t}\n}'
+    )
+    txt2 = txt[:m.end()-1] + body + txt[i:]
+    if "<stdio.h>" not in txt2 and "<cstdio>" not in txt2:
+        txt2 = "#include <stdio.h>\n" + txt2
+    open(fp, "w", encoding="utf-8").write(txt2)
+    print("Patched DataManager::Vibrate:", fp)
+    patched_vib = True
+assert patched_vib, "Khong tim thay DataManager::Vibrate"
