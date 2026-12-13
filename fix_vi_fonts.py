@@ -69,3 +69,13 @@ for r in roots:
                 ET.fromstring(txt2)
                 open(fp, "w", encoding="utf-8").write(txt2)
                 print("Disabled hw_mode popup:", fp)
+
+for fp in glob.glob(os.path.join(base, "bootable/recovery/**/*.cpp"), recursive=True):
+    txt = open(fp, encoding="utf-8", errors="ignore").read()
+    if "dialog_enable_hw_mode" in txt or "of_hw_control_mode" in txt:
+        txt2 = txt.replace('"dialog_enable_hw_mode"', '"__disabled_hw_mode__"')
+        txt2 = re.sub(r'(SetValue\s*\(\s*"of_hw_control_mode"\s*,\s*)1(\s*\))', r'\g<1>0\2', txt2)
+        txt2 = re.sub(r'(SetValue\s*\(\s*"of_hw_control_mode"\s*,\s*)"1"(\s*\))', r'\g<1>"0"\2', txt2)
+        if txt2 != txt:
+            open(fp, "w", encoding="utf-8").write(txt2)
+            print("Patched C++ hw_mode:", fp)
