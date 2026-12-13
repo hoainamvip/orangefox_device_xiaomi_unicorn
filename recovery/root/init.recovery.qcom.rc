@@ -119,3 +119,8 @@ service fix_touch /vendor/bin/fix_touch.sh
     user root
     group root
     seclabel u:r:recovery:s0
+
+on property:twrp.modules.loaded=true
+    chmod 0666 /sys/bus/i2c/drivers/aw8697_haptic/6-005a/custom_wave
+    write /sys/class/leds/vibrator/trigger "transient"
+    restart vendor.qti.vibrator
