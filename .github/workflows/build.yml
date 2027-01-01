@@ -48,8 +48,8 @@ jobs:
           mkdir -p "$HOME/fox_12.1/device/xiaomi/unicorn/prebuilt"
           cp -a device_tree/. "$HOME/fox_12.1/device/xiaomi/unicorn/"
           gh release download prebuilt -R "${{ github.repository }}" \
-            -p "unicorn_prebuilt.tar.gz" -D /tmp
-          tar -xzf /tmp/unicorn_prebuilt.tar.gz -C "$HOME/fox_12.1/device/xiaomi/unicorn/prebuilt"
+            -p "unicorn_prebuilt_6.6.tar.gz" -D /tmp
+          tar -xzf /tmp/unicorn_prebuilt_6.6.tar.gz -C "$HOME/fox_12.1/device/xiaomi/unicorn/prebuilt"
           ls -lh "$HOME/fox_12.1/device/xiaomi/unicorn/prebuilt/unicorn/kernel"
 
       - name: Fix Vietnamese fonts (InterDisplay)
@@ -119,7 +119,7 @@ jobs:
             out/target/product/unicorn/recovery.img
           )
           ls -lh "${FILES[@]}"
-          gh release create "build-${{ github.run_number }}" "${FILES[@]}" \
+          gh release create "build-6.6-${{ github.run_number }}" "${FILES[@]}" \
             -R "${{ github.repository }}" \
-            --title "OrangeFox R12.1 Unicorn (Build #${{ github.run_number }})" \
-            --notes "Build from commit ${{ github.sha }} (aw8697 haptic, Vietnamese InterDisplay fonts, nosig)"
+            --title "OrangeFox R12.1 Unicorn 6.6 (Build #${{ github.run_number }})" \
+            --notes "Build from commit ${{ github.sha }} (kernel 6.6, aw8697 18-005a haptic, Vietnamese InterDisplay fonts, nosig)"

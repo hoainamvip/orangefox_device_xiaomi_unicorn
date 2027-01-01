@@ -123,3 +123,6 @@ on property:twrp.modules.loaded=true
     chmod 0666 /sys/bus/i2c/drivers/aw8697_haptic/6-005a/custom_wave
     chmod 0666 /sys/bus/i2c/drivers/aw8697_haptic/6-005a/duration
     chmod 0666 /sys/bus/i2c/drivers/aw8697_haptic/6-005a/activate
+    chmod 0666 /sys/bus/i2c/drivers/aw8697_haptic/18-005a/custom_wave
+    chmod 0666 /sys/bus/i2c/drivers/aw8697_haptic/18-005a/duration
+    chmod 0666 /sys/bus/i2c/drivers/aw8697_haptic/18-005a/activate

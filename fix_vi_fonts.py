@@ -94,9 +94,11 @@ for fp in glob.glob(os.path.join(base, "bootable/recovery/**/*.cpp"), recursive=
     body = (
         '{\n\tint ms = 0; GetValue(' + v + ', ms);\n'
         '\tif (ms > 0) {\n'
-        '\t\tFILE *f = fopen("/sys/bus/i2c/drivers/aw8697_haptic/6-005a/duration", "w");\n'
+        '\t\tFILE *f = fopen("/sys/bus/i2c/drivers/aw8697_haptic/18-005a/duration", "w");\n'
+        '\t\tif (!f) f = fopen("/sys/bus/i2c/drivers/aw8697_haptic/6-005a/duration", "w");\n'
         '\t\tif (f) { fprintf(f, "%d\\n", ms); fclose(f); }\n'
-        '\t\tf = fopen("/sys/bus/i2c/drivers/aw8697_haptic/6-005a/activate", "w");\n'
+        '\t\tf = fopen("/sys/bus/i2c/drivers/aw8697_haptic/18-005a/activate", "w");\n'
+        '\t\tif (!f) f = fopen("/sys/bus/i2c/drivers/aw8697_haptic/6-005a/activate", "w");\n'
         '\t\tif (f) { fputs("1\\n", f); fclose(f); }\n'
         '\t}\n}'
     )
